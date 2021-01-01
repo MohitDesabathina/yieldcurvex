@@ -1,0 +1,8 @@
+.tools/
+.venv/
+.runtime/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.log
+*.db*

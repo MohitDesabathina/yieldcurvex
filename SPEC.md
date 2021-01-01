@@ -1,0 +1,15 @@
+# YieldCurveX · synthetic rates research
+
+Build annual OIS discount factors and an annual floating-index projection curve from ten synthetic par quotes per curve. All amounts are illustrative. No trading, investment guidance, actual SOFR fixings or external API calls. Treat the 2 January 2024 US Treasury par yields separately as historical inputs to a Nelson–Siegel–Svensson (NSS) shape fit. [Treasury data](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?field_tdr_date_value=2024)
+
+## Acceptance
+
+1. Use a fixed reference date of 2024-01-02, NullCalendar, no settlement or payment lag, unadjusted annual dates, Actual/365 Fixed, annual fixed and floating payments. The discount instrument exchanges an annually compounded overnight leg with zero spread. Projection uses an annual reset with simple accrual. Solve the lower triangular cash-flow equations independently in Python. Compare every knot to QuantLib helpers and reprice par swaps. No extrapolation. Reject nonpositive or nonfinite inputs and invalid discount factors. This positive-rate lab does not support negative forwards.
+2. Implement Hagan–West monotone-convex forward interpolation with bounded nodal forwards, including all four regions and their analytical integrals. Test positive forward shape, continuity, integrated interval means, discount knots and flat cases. See the [published reference implementation](https://github.com/google/tf-quant-finance/blob/master/tf_quant_finance/rates/hagan_west/monotone_convex.py).
+3. Fit a six-parameter NSS model to historical par yields using deterministic bounded least squares. Report parameters, residuals and RMSE in basis points. Do not interpret the fit as a calibrated tradable zero curve.
+4. Price receive-fixed and pay-fixed swaps. Report annuity, fair rate, signed PV, central per-quote key-rate DV01 as value gained on a one basis point drop, parallel comparison and independently shocked discount and projection P&L. Test sign symmetry, zero shocks, single-node effects and linear approximation error.
+5. FastAPI on loopback and React controls for tenor, fixed coupon, direction, notional, parallel and twist scenarios. Serve bundled assets offline. Save settings to transactional SQLite with revision checks and recovery tests. Reject invalid bodies and cross-origin requests, avoid body logging. Verify keyboard, light/dark, narrow layout and restart. Benchmark populated scenario batches and retain raw hardware, timing and audit records. Fast target under 60 s. Supply pinned Windows and macOS setup, run and verify, and deterministic source package.
+
+## Self-review
+
+Do not mix annual quoted par rates with continuous zero rates. A floating coupon from the projection curve must be discounted on OIS. Annual cash flows make the reference knot comparison independent of interpolation. Off-knot tests therefore need separate integral and positivity constraints. QuantLib process-global settings must be isolated from concurrent work and restored after tests. Benchmark conventions against QuantLib, with Strata and rateslib as comparison context only.

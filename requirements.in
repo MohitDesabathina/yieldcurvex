@@ -1,0 +1,7 @@
+quantlib
+numpy
+scipy
+fastapi
+uvicorn
+pytest
+httpx

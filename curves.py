@@ -33,3 +33,49 @@ def bootstrap(ois,term):
     return d,p
 
 
+def segment(a,b,x):
+    """Forward deviation and integral on the normalized interval."""
+    if abs(a)+abs(b)<1e-14:
+        return 0.,0.
+    if a*b<=0:
+        if abs(b)>2*abs(a):
+            width=-3*a/(b-a)
+            if width<1e-14:
+                return (b if x>=1 else a),0.
+            y=max(0.,1-(1-x)/width)
+            return a+(b-a)*y*y, a*x+(b-a)*width*y**3/3
+        if abs(a)>2*abs(b):
+            f,i=segment(b,a,1-x)
+            return f,-i
+        return a-2*(2*a+b)*x+3*(a+b)*x*x,x*(1-x)*(a*(1-x)-b*x)
+    pivot=b/(a+b)
+    mid=-a*b/(a+b)
+    if x<=pivot:
+        y=1-x/pivot
+        return mid+(a-mid)*y*y,mid*x+(a-mid)*pivot*(1-y**3)/3
+    y=(x-pivot)/(1-pivot)
+    return mid+(b-mid)*y*y,mid*x+((a-mid)*pivot+(b-mid)*(1-pivot)*y**3)/3
+
+
+class Curve:
+    def __init__(self,df):
+        self.df=np.asarray(df)
+        if self.df.shape!=T.shape or not np.isfinite(self.df).all() or self.df[0]!=1 or min(df)<=0 or np.any(np.diff(df)>=0):
+            raise ValueError("Require decreasing positive knots.")
+        avg=self.avg=-np.diff(np.log(self.df))/DT
+        nodes=np.zeros_like(T)
+        nodes[1:-1]=np.clip((avg[:-1]*DT[1:]+avg[1:]*DT[:-1])/(DT[:-1]+DT[1:]),0,2*np.minimum(avg[:-1],avg[1:]))
+        nodes[0]=np.clip(1.5*avg[0]-.5*nodes[1],0,2*avg[0])
+        nodes[-1]=np.clip(1.5*avg[-1]-.5*nodes[-2],0,2*avg[-1])
+        self.nodes=nodes
+
+    def at(self,t):
+        if not 0<=t<=T[-1]:
+            raise ValueError("No extrapolation")
+        j=min(9,np.searchsorted(T,t,side="right")-1)
+        x=(t-T[j])/DT[j]
+        avg=self.avg[j]
+        offset,area=segment(self.nodes[j]-avg,self.nodes[j+1]-avg,x)
+        return float(self.df[j]*np.exp(-DT[j]*(x*avg+area))),float(avg+offset)
+
+

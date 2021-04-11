@@ -79,3 +79,13 @@ class Curve:
         return float(self.df[j]*np.exp(-DT[j]*(x*avg+area))),float(avg+offset)
 
 
+def swap(curves,n,coupon,amount,receive):
+    if not isinstance(n,int) or not 1<=n<=10 or not (0<=coupon<=.25 and 0<amount<=1e10):
+        raise ValueError("Invalid swap terms.")
+    d,p=curves
+    annuity=d[1:n+1]@DT[:n]
+    floatleg=d[1:n+1]@(p[:n]/p[1:n+1]-1)
+    return dict(pv=float((1 if receive else -1)*amount*(coupon*annuity-floatleg)),
+                fair=float(floatleg/annuity),annuity=float(annuity))
+
+

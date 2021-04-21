@@ -89,3 +89,39 @@ def swap(curves,n,coupon,amount,receive):
                 fair=float(floatleg/annuity),annuity=float(annuity))
 
 
+def price(n=5,coupon=.045,amount=1_000_000,receive=True,discount=10,projection=10,twist=0):
+    def value(a,b):
+        return swap(bootstrap(a,b),n,coupon,amount,receive)["pv"]
+    base=swap(bootstrap(OIS,TERM),n,coupon,amount,receive)
+    buckets=[]
+    for i,h in enumerate(np.eye(10)*BP):
+        # Annual knot cash flows depend only on quotes through maturity.
+        if i>=n:
+            buckets.append(dict(year=i+1,ois=0.,term=0.))
+            continue
+        buckets.append(dict(year=i+1,ois=(value(OIS-h,TERM)-value(OIS+h,TERM))/2,
+                             term=(value(OIS,TERM-h)-value(OIS,TERM+h))/2))
+    slope=np.linspace(-1,1,10)*twist
+    a=(discount+slope)*BP
+    b=(projection+slope)*BP
+    pnl=value(OIS+a,TERM+b)-base["pv"]
+    linear=-sum((r["ois"]*a[i]+r["term"]*b[i])/BP for i,r in enumerate(buckets))
+    parallel=(value(OIS-BP,TERM-BP)-value(OIS+BP,TERM+BP))/2
+    for row,da,db in zip(buckets,a,b,strict=True):
+        row["linear_pnl"]=float(-(row["ois"]*da+row["term"]*db)/BP)
+    # Rebootstrap both curves at each corner. Allocate mixed P&L equally
+    # between moving discount first and moving projection first.
+    attribution=None
+    try:
+        ois=value(OIS+a,TERM)-base["pv"]
+        term=value(OIS,TERM+b)-base["pv"]
+    except ValueError:
+        pass  # An isolated leg may leave the calibration domain.
+    else:
+        interaction=pnl-ois-term
+        attribution=dict(ois=ois,term=term,interaction=interaction,
+                         discount=ois+interaction/2,projection=term+interaction/2)
+    return dict(**base,keys=buckets,parallel=parallel,pnl=pnl,linear=linear,error=pnl-linear,
+                attribution=attribution)
+
+

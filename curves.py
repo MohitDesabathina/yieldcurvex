@@ -125,3 +125,22 @@ def price(n=5,coupon=.045,amount=1_000_000,receive=True,discount=10,projection=1
                 attribution=attribution)
 
 
+def nss(t,params):
+    b0,b1,b2,b3,t1,t2=params
+    x,y=t/t1,t/t2
+    f=-np.expm1(-x)/x
+    return b0+b1*f+b2*(f-np.exp(-x))+b3*(-np.expm1(-y)/y-np.exp(-y))
+
+
+@lru_cache(maxsize=1)
+def historical():
+    raw=np.loadtxt(Path(__file__).parent/"data/treasury.csv",delimiter=",",skiprows=1,usecols=(1,2))
+    t=raw[:,0]/12
+    y=raw[:,1]/100
+    fits=[least_squares(lambda p:(nss(t,p)-y)/BP,[.04,.02,.01,-.02,u,v],
+            bounds=([0,-.3,-.3,-.3,.05,.2],[.2,.3,.3,.3,10,30]),max_nfev=3000)
+          for u,v in [(.35,2.),(.7,6.),(2.,12.)]]
+    best=min((f for f in fits if f.success),key=lambda f:f.cost)
+    return dict(params=best.x.tolist(),years=t.tolist(),observed=y.tolist(),
+                fitted=nss(t,best.x).tolist(),residuals=best.fun.tolist(),
+                rmse=float(np.sqrt(np.mean(best.fun**2))))

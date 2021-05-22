@@ -18,3 +18,12 @@ def test_attribution(n):
         assert opposite["attribution"][k]==pytest.approx(-v)
 
 
+def test_quantlib():
+    for d,p in [(OIS,TERM),(OIS+.002,TERM-.001),(OIS[::-1],TERM[::-1])]:
+        curves=bootstrap(d,p)
+        np.testing.assert_allclose(curves,reference(d,p),rtol=0,atol=1e-9)
+        for n in range(1,11):
+            assert swap(curves,n,p[n-1],1e6,True)["pv"]==pytest.approx(0,abs=1e-7)
+            assert 1-curves[0][n]==pytest.approx(d[n-1]*(DT[:n]@curves[0][1:n+1]))
+
+

@@ -27,3 +27,12 @@ def test_quantlib():
             assert 1-curves[0][n]==pytest.approx(d[n-1]*(DT[:n]@curves[0][1:n+1]))
 
 
+@pytest.mark.parametrize("a,b",[(0,0),(1,-1),(-1,4),(5,-1),(1,3),(-2,-1),(0,3),(2,0)])
+def test_regions(a,b):
+    assert segment(a,b,0)[0]==pytest.approx(a)
+    assert segment(a,b,1)[0]==pytest.approx(b)
+    for x in (.15,.5,.89,1):
+        assert quad(lambda t:segment(a,b,t)[0],0,x)[0]==pytest.approx(segment(a,b,x)[1],abs=2e-8)
+    assert segment(a,b,1)[1]==pytest.approx(0)
+
+

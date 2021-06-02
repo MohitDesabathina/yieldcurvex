@@ -36,3 +36,18 @@ def test_regions(a,b):
     assert segment(a,b,1)[1]==pytest.approx(0)
 
 
+def test_interpolation():
+    for factors in (*bootstrap(OIS,TERM),np.exp(-.04*T)):
+        c=Curve(factors)
+        for j,t in enumerate(T):
+            assert c.at(t)[0]==pytest.approx(factors[j],abs=1e-12)
+            if 0<j<10:
+                assert abs(c.at(t-1e-8)[1]-c.at(t+1e-8)[1])<1e-8
+        grid=np.linspace(0,T[-1],501)
+        assert min(c.at(t)[1] for t in grid)>0
+        assert np.all(np.diff([c.at(t)[0] for t in grid])<0)
+    assert c.at(4.2)[1]==pytest.approx(.04)
+    with pytest.raises(ValueError):c.at(11)
+    with pytest.raises(ValueError):bootstrap(OIS*0,TERM)
+
+

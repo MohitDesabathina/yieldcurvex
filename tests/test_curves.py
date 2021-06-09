@@ -51,3 +51,15 @@ def test_interpolation():
     with pytest.raises(ValueError):bootstrap(OIS*0,TERM)
 
 
+def test_risk():
+    p=price(discount=0,projection=0)
+    assert p["pnl"]==0 and p["linear"]==0
+    assert p["parallel"]==pytest.approx(sum(k["ois"]+k["term"] for k in p["keys"]),abs=.001)
+    assert p["parallel"]>0
+    assert all(abs(k["ois"])+abs(k["term"])==0 for k in p["keys"][5:])
+    a=price(twist=5);b=price(receive=False,twist=5)
+    for key in ("pv","parallel","pnl","linear"):
+        assert a[key]==pytest.approx(-b[key])
+    assert price(discount=0,projection=1)["pnl"]==pytest.approx(-p["annuity"]*1e6*BP,abs=1e-6)
+
+

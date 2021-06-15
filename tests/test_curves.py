@@ -63,3 +63,7 @@ def test_risk():
     assert price(discount=0,projection=1)["pnl"]==pytest.approx(-p["annuity"]*1e6*BP,abs=1e-6)
 
 
+def test_nss():
+    fit=historical()
+    assert len(fit["observed"])==13 and fit["observed"][0]==pytest.approx(.0555)
+    assert fit["rmse"]<10 and np.isfinite(fit["params"]).all()

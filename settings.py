@@ -43,3 +43,11 @@ def load(path, defaults):
     return row[0], obj
 
 
+def save(path, revision, data):
+    raw = json.dumps(data, allow_nan=False, sort_keys=True)
+    with transaction(path) as db:
+        current = db.execute("SELECT rev FROM config WHERE id=1").fetchone()
+        if revision != (current[0] if current else 0):
+            raise ValueError("Stale settings")
+        db.execute("INSERT OR REPLACE INTO config VALUES (1,?,?)", (revision+1,raw))
+    return revision+1

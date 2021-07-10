@@ -27,3 +27,16 @@ def test_revision_and_lock():
             with transaction(p,timeout=.05):
                 pass
 
+def test_power_loss():
+    p=fixture()
+    save(p,0,{"n":3})
+    code="""from settings import transaction
+import os,sys
+with transaction(sys.argv[1]) as db:
+    db.execute('UPDATE config SET rev=700')
+    os._exit(33)
+"""
+    assert subprocess.run([sys.executable,"-c",code,str(p)],timeout=15).returncode==33
+    assert load(p,{"n":0})==(1,{"n":3})
+    assert save(p,1,{"n":4})==2
+

@@ -40,3 +40,18 @@ with transaction(sys.argv[1]) as db:
     assert load(p,{"n":0})==(1,{"n":3})
     assert save(p,1,{"n":4})==2
 
+def test_unsuitable():
+    for raw in (b"",b"broken database"):
+        p=fixture()
+        p.write_bytes(raw)
+        with pytest.raises((ValueError,sqlite3.DatabaseError)):
+            load(p,{})
+        assert p.read_bytes()==raw
+    p=fixture()
+    with sqlite3.connect(p) as db:
+        db.execute("PRAGMA user_version=99")
+    db.close()
+    original=p.read_bytes()
+    with pytest.raises(ValueError):
+        load(p,{})
+    assert p.read_bytes()==original

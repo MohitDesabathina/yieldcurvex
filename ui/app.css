@@ -1,0 +1,23 @@
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui;background:#eff3f8;color:#17283d;--paper:#fff;--border:#ced9e5;--dim:#4c6176;--blue:#164d99;--on:#fff;--gold:#a24813}
+main{max-width:1180px;padding:22px;margin:auto}
+header,.row,.metrics{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid var(--border)}header b{font-size:24px;letter-spacing:-1px}
+header span,small{font-size:13px;color:var(--dim);font-weight:650}
+h1,h2,p{margin:0 0 10px}h1{font-size:34px;letter-spacing:-1px}h2{font-size:21px}
+p,label,summary{color:var(--dim);font-size:14px}summary{cursor:pointer;padding:12px 0;font-weight:650}
+section,.metrics{border:1px solid var(--border);padding:20px;background:var(--paper);border-radius:14px;margin-bottom:16px}
+fieldset{border:none;padding:0;min-width:0;margin:0}
+.grid{display:grid;grid-template-columns:265px minmax(0,1fr);gap:16px;align-items:start}
+label{display:block;margin-bottom:10px}
+input,select,button{font:inherit;min-height:42px;padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:var(--paper);color:inherit}
+input,select{display:block;width:100%;font-size:16px;margin-top:3px}
+button{cursor:pointer;background:var(--blue);color:var(--on);font-weight:600}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.metrics b{display:block;font-size:23px;letter-spacing:-.6px}
+[role=status]{margin:10px 0;color:var(--blue);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:6px 3px;border-bottom:1px solid var(--border)}
+td:first-child,th:first-child{text-align:left}
+svg{min-width:490px;width:100%;display:block;color:var(--dim)}.scroll{overflow:auto}th{white-space:nowrap}
+@media(max-width:780px){header span{width:100%}.grid>div{min-width:0}.grid{grid-template-columns:1fr}main{padding:14px}.params{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}section{padding:15px}.metrics b{font-size:19px}h1{font-size:28px}}
+@media(prefers-color-scheme:dark){body{background:#0f1826;color:#f1f5fa;--border:#3e546b;--paper:#18273b;--dim:#bccde0;--blue:#87c5ff;--on:#081d37;--gold:#ffc087}}

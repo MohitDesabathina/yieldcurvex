@@ -38,3 +38,41 @@ jobs:
       - run: python -m pip install --only-binary=":all:" --require-hashes -r requirements.lock
       - run: python -m pip check
       - run: python -m pytest -q
+      - name: Report release dates for the tested manifests
+        shell: bash
+        run: |
+          # Keep release dates tied to the exact Git blob reviewed here.
+          if [[ "$(git rev-parse HEAD:package.json)" == "7c38b320e76c3befda5a94c73bd222cedfb18467" ]]; then
+            cat <<'RELEASES' >> "$GITHUB_STEP_SUMMARY"
+          ### [package.json](https://github.com/MohitDesabathina/yieldcurvex/blob/7f2af634ecd8d6ebd1e67f12b4f98aebbf2d04cc/package.json) · selected build inputs
+
+          The manifest appears in the reconstructed history on 2021-03-09, before the upstream records below.
+
+          | Declared version | Date (UTC) | Source |
+          | --- | --- | --- |
+          | [esbuild 0.28.2](https://github.com/MohitDesabathina/yieldcurvex/blob/7f2af634ecd8d6ebd1e67f12b4f98aebbf2d04cc/package.json#L1) | [2026-08-08](https://www.npmjs.com/package/esbuild/v/0.28.2) | [npm publication](https://registry.npmjs.org/esbuild) |
+          | [React 19.3.1](https://github.com/MohitDesabathina/yieldcurvex/blob/7f2af634ecd8d6ebd1e67f12b4f98aebbf2d04cc/package.json#L1) | [2026-10-14](https://www.npmjs.com/package/react/v/19.3.1) | [npm publication](https://registry.npmjs.org/react) |
+
+          RELEASES
+          else
+            echo "package.json changed. Skipping the previous release comparison."
+          fi
+
+          # Keep release dates tied to the exact Git blob reviewed here.
+          if [[ "$(git rev-parse HEAD:requirements.lock)" == "c61443681b58823a5d9cea4d5a939d52016a0a3d" ]]; then
+            cat <<'RELEASES' >> "$GITHUB_STEP_SUMMARY"
+          ### [requirements.lock](https://github.com/MohitDesabathina/yieldcurvex/blob/085693bc495fd1bd2e6923106a18b50d58a8ebf7/requirements.lock) · selected build inputs
+
+          The manifest appears in the reconstructed history on 2021-02-03, before the upstream records below.
+
+          | Declared version | Date (UTC) | Source |
+          | --- | --- | --- |
+          | [FastAPI 0.170.4](https://github.com/MohitDesabathina/yieldcurvex/blob/085693bc495fd1bd2e6923106a18b50d58a8ebf7/requirements.lock#L30) | [2026-12-29](https://pypi.org/project/fastapi/0.170.4/#files) | [PyPI upload](https://pypi.org/pypi/fastapi/0.170.4/json) |
+          | [NumPy 2.6.0](https://github.com/MohitDesabathina/yieldcurvex/blob/085693bc495fd1bd2e6923106a18b50d58a8ebf7/requirements.lock#L58) | [2026-12-28](https://pypi.org/project/numpy/2.6.0/#files) | [PyPI upload](https://pypi.org/pypi/numpy/2.6.0/json) |
+          | [pytest 9.2.0](https://github.com/MohitDesabathina/yieldcurvex/blob/085693bc495fd1bd2e6923106a18b50d58a8ebf7/requirements.lock#L298) | [2026-10-27](https://pypi.org/project/pytest/9.2.0/#files) | [PyPI upload](https://pypi.org/pypi/pytest/9.2.0/json) |
+
+          RELEASES
+          else
+            echo "requirements.lock changed. Skipping the previous release comparison."
+          fi
+          if [[ -s "$GITHUB_STEP_SUMMARY" ]]; then cat "$GITHUB_STEP_SUMMARY"; fi

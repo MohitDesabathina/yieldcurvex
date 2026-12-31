@@ -1,3 +1,5 @@
+> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+
 # 11 · Building
 
 Read approval row, checked project absence, verified the 13 historical par yields against the US Treasury and reviewed the interpolation formulas. Completed design self-review. No executed checks yet.

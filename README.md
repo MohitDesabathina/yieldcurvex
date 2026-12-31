@@ -1,5 +1,9 @@
 # YieldCurveX
 
+Bootstrap interest rate curves and reprice cash flows under changes to market quotes. Split the combined price move between quote families by averaging the two possible orders of recalibration.
+
+[Implementation](curves.py) · [Tests](tests/test_curves.py) · [Specification](SPEC.md) · [Screenshot](docs/light.png)
+
 Scenario attribution recalibrates the annual curves with each family of shifted quotes alone,
 then compares with the simultaneous move. Allocations average both orders of applying
 the shifts. Interaction is already allocated. Linear tenor contributions use quote DV01
@@ -20,3 +24,7 @@ Only save synthetic settings. Settings live in .runtime/scenario.db. Keep the lo
 Select the swap side, coupon, years and notional. Change the discount and projection quote shifts independently. Twist subtracts the supplied basis points at one year and adds them at ten years. Calculate reprices, Save also persists. The base curve graph and key-rate table describe unshocked quotes. Scenario P&L is full repricing on the shocked inputs. Two separate expandable tables provide curve factors and historical fit residuals. On a phone scroll charts horizontally.
 
 The dated Treasury fit uses 13 par yields. Positive synthetic discount and projection curves drive the swap. An annual par quote fixes its own floating leg PV by construction. Consequently bumps to earlier projection quotes can have zero net PV sensitivity for this aligned annual swap. See tests/test_curves.py for the independent comparison. QuantLib runs in tests and measurement, outside the concurrent API.
+
+## Project history
+
+Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.

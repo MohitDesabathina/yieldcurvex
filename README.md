@@ -6,7 +6,7 @@ Bootstrap interest rate curves and reprice cash flows under changes to market qu
 
 [Regression test](https://github.com/MohitDesabathina/yieldcurvex/blob/f681e44a05ddd844c44ccd7a0c9d65b3fc3ae98e/tests/test_curves.py#L9) · Discount and projection effects must sum to the repricing result even when the two curves move in opposite directions.
 
-> **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
+> **Project history.** A [commit dated March 14, 2021](https://github.com/MohitDesabathina/yieldcurvex/blob/4abc3a2d14686cb476fc30adf761df4f32764e64/data/treasury.csv#L2) contains Treasury observations labeled January 2, 2024. Commit dates include reconstructed milestones. Published on GitHub in December 2026. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
 Scenario attribution recalibrates the annual curves with each family of shifted quotes alone,
 then compares with the simultaneous move. Allocations average both orders of applying
